@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ひびマーク</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ひびマーク">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+</head>
+<body>
+<meta name="claude:search" content="買い物・電車・外食など、その日にしたことをボタンで記録し、月のカレンダーに絵文字で表示する自分用の記録アプリ。今日のボタンを押すだけで記録でき、カレンダーの日付を選ぶと過去の日も直せる。月ごとの回数、項目の編集、バックアップ付き。習慣トラッカー、日記カレンダーに近い。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, personal and friendly
+   IDEA a paper wall calendar with stickers: big sticker buttons for today, emoji stamped on the days
+   PICTURE the month calendar, each day carrying its emoji stickers
+   COLOUR white ground, warm ink #2b2622, orange #e8892b leading, peach #ffe7cc for "done", red/blue for Sun/Sat
+   TYPE Zen Maru Gothic for titles and numbers + system Japanese sans for text
+   LAYOUT phone: today's buttons, calendar, monthly counts, settings; laptop: buttons+counts left, calendar right */
+:root{color-scheme:light;--bg:#fff;--ink:#2b2622;--sub:#7d736a;--line:#eee5db;--soft:#faf6f1;--or:#e8892b;--peach:#ffe7cc;--sun:#d9534f;--sat:#3b7dd8}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1080px;margin:0 auto;padding-block:max(18px,env(safe-area-inset-top,0px)) 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--or);display:grid;place-items:center;color:#fff;font:700 15px "Zen Maru Gothic",sans-serif}
+.top h1{margin:0;font:700 19px "Zen Maru Gothic",sans-serif;letter-spacing:.02em}
+.layout{display:grid;gap:22px}
+@media(min-width:860px){.layout{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.right{grid-row:1/3;grid-column:2}}
+.card{border:1.5px solid var(--line);border-radius:22px;padding:18px}
+.dayhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.dayhead h2{margin:0;font:700 clamp(30px,8vw,40px)/1.05 "Zen Maru Gothic",sans-serif;letter-spacing:-.01em}
+.dayhead .date{color:var(--sub);font-size:15px}
+.link{margin-left:auto;border:0;background:none;color:var(--or);font:600 15px inherit;font-family:inherit;padding:8px 4px;cursor:pointer}
+.tgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tg{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px 12px;border:1.5px solid var(--line);border-radius:18px;background:var(--soft);color:var(--ink);font-family:inherit;cursor:pointer;transition:transform .12s,background .15s}
+.tg:active{transform:scale(.96)}
+.tg .em{font-size:36px;line-height:1.15}
+.tg .nm{font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg .st{font-size:12px;color:var(--sub)}
+.tg.on{background:var(--peach);border-color:var(--or)}
+.tg.on .st{color:#a8571a;font-weight:700}
+.tg.on::after{content:"✓";position:absolute;top:8px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--or);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.hint{margin:12px 0 0;font-size:13px;color:var(--sub)}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calhead h2{margin:0;font:700 24px "Zen Maru Gothic",sans-serif}
+.nav{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:22px;color:var(--ink);cursor:pointer}
+.wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd div{text-align:center;font-size:13px;color:var(--sub);padding:4px 0}
+.wd .s0{color:var(--sun)}.wd .s6{color:var(--sat)}
+.cell{min-height:64px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1.5px solid transparent;border-radius:12px;background:none;font-family:inherit;color:var(--ink);cursor:pointer}
+.cell.empty{cursor:default}
+.cell .dn{font:500 14px "Zen Maru Gothic",sans-serif}
+.cell.sun .dn{color:var(--sun)}.cell.sat .dn{color:var(--sat)}
+.cell .ems{font-size:15px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.cell.today{border-color:var(--or)}
+.cell.today .dn{font-weight:700}
+.cell.sel{background:var(--peach)}
+.cell.has:not(.sel){background:var(--soft)}
+.counts h3,.sec h3{margin:0 0 10px;font:700 18px "Zen Maru Gothic",sans-serif}
+.cnt{display:grid;grid-template-columns:28px minmax(0,6em) minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0}
+.cnt .em{font-size:20px}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);border-radius:5px}
+.cnt b{font:700 18px "Zen Maru Gothic",sans-serif;white-space:nowrap}
+.cnt small{font-size:12px;color:var(--sub);margin-left:2px}
+details.sec{border-top:1.5px solid var(--line);padding:14px 0 4px}
+details.sec summary{cursor:pointer;font-weight:700;list-style:none;padding:6px 0}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::before{content:"＋ ";color:var(--or)}
+details.sec[open] summary::before{content:"− "}
+.erow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+input,textarea{font:16px inherit;font-family:inherit;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fff;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--or);outline-offset:1px}
+.ei{text-align:center;font-size:22px;padding:6px}
+textarea{min-height:110px;font-size:13px}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;font:600 15px inherit;font-family:inherit;cursor:pointer;min-height:44px}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.btn.warn{color:var(--sun)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.note{font-size:13px;color:var(--sub);margin:6px 0}
+.msg{font-size:14px;color:#a8571a;font-weight:600;min-height:1.4em;margin:4px 0}
+.install{display:flex;gap:10px;align-items:flex-start;background:var(--peach);border-radius:16px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+.install p{margin:0;flex:1}
+.install button{border:0;background:none;font-size:20px;color:var(--sub);cursor:pointer;padding:0 4px}
+@media(max-width:380px){.tg .em{font-size:30px}.cell{min-height:56px}.cell .ems{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.tg{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="top"><div class="logo">ひ</div><h1>ひびマーク</h1></div>
+
+  <div class="install" id="install" hidden>
+    <p>Safariの<b>共有ボタン</b>から<b>「ホーム画面に追加」</b>を選ぶと、アプリのように使えます。記録が消えにくくなるので、追加しておくのがおすすめです。</p>
+    <button type="button" id="installClose" aria-label="閉じる">×</button>
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-label="記録">
+      <div class="dayhead">
+        <h2 id="dayTitle">今日</h2>
+        <span class="date" id="dayDate"></span>
+        <button class="link" id="backToday" type="button" hidden>今日に戻る</button>
+      </div>
+      <div class="tgs" id="toggles"></div>
+      <p class="hint">押すと記録、もう一度押すと取り消し。カレンダーの日付を選ぶと、その日の記録を直せます。</p>
+    </section>
+
+    <section class="card right" aria-label="カレンダー">
+      <div class="calhead">
+        <button class="nav" id="prev" type="button" aria-label="前の月">‹</button>
+        <h2 id="monthLabel"></h2>
+        <button class="nav" id="next" type="button" aria-label="次の月">›</button>
+      </div>
+      <div class="wd"><div class="s0">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="s6">土</div></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="counts">
+      <h3 id="countsTitle"></h3>
+      <div id="counts"></div>
+
+      <details class="sec" id="editSec">
+        <summary>項目を編集</summary>
+        <div id="editRows"></div>
+        <div class="row">
+          <button class="btn" id="addItem" type="button">＋ 項目を追加</button>
+        </div>
+        <p class="note">最大6個まで。左の欄にキーボードから絵文字を1つ入れてください。項目を消しても、過去の記録は残ります。</p>
+        <div class="row">
+          <button class="btn pri" id="saveItems" type="button">保存</button>
+          <button class="btn" id="cancelItems" type="button">元に戻す</button>
+        </div>
+        <p class="msg" id="editMsg"></p>
+      </details>
+
+      <details class="sec">
+        <summary>バックアップ・機種変更</summary>
+        <p class="note">記録はこのスマホの中だけに保存されます。機種変更のときや念のため、下の文字をメモなどに保存しておけます。</p>
+        <div class="row">
+          <button class="btn" id="exportBtn" type="button">書き出す</button>
+          <button class="btn" id="copyBtn" type="button">コピー</button>
+        </div>
+        <textarea id="bk" aria-label="バックアップ用の文字" placeholder="「書き出す」を押すとここに表示されます。読み込むときは、保存しておいた文字をここに貼り付けてください。"></textarea>
+        <div class="row">
+          <button class="btn" id="importBtn" type="button">貼り付けた文字を読み込む</button>
+        </div>
+        <div class="row" id="importConfirm" hidden>
+          <span class="note">今の記録と項目をすべて置き換えます。</span>
+          <button class="btn warn" id="importYes" type="button">置き換える</button>
+          <button class="btn" id="importNo" type="button">やめる</button>
+        </div>
+        <p class="msg" id="bkMsg"></p>
+      </details>
+    </section>
+  </div>
+</div>
+
+<script>
+{
+const KI = 'hibimark.items', KR = 'hibimark.records', KH = 'hibimark.hideInstall';
+const MAX = 6;
+const DEF = [{id:'shop',name:'買い物',emoji:'🛒'},{id:'train',name:'電車',emoji:'🚃'},{id:'eatout',name:'外食',emoji:'🍽️'}];
+const WD = '日月火水木金土';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const same = (a, b) => a.getTime() === b.getTime();
+
+const validItems = v => Array.isArray(v) && v.length <= MAX && v.every(x => x && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.emoji === 'string');
+const validRecords = v => v && typeof v === 'object' && !Array.isArray(v) && Object.entries(v).every(([k, a]) => /^\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(a));
+
+let items = load(KI, null); if (!validItems(items)) items = DEF.map(x => ({...x}));
+let rec = load(KR, {}); if (!validRecords(rec)) rec = {};
+let lastToday = today();
+let sel = lastToday;
+let view = new Date(sel.getFullYear(), sel.getMonth(), 1);
+let draft = null;
+
+function renderDay() {
+  const t = today(), on = new Set(rec[keyOf(sel)] || []);
+  $('#dayTitle').textContent = same(sel, t) ? '今日' : (sel.getMonth() + 1) + '月' + sel.getDate() + '日';
+  $('#dayDate').textContent = sel.getFullYear() + '年' + (sel.getMonth() + 1) + '月' + sel.getDate() + '日（' + WD[sel.getDay()] + '）';
+  $('#backToday').hidden = same(sel, t);
+  $('#toggles').innerHTML = items.map(it => {
+    const o = on.has(it.id);
+    return `<button type="button" class="tg${o ? ' on' : ''}" data-id="${esc(it.id)}" aria-pressed="${o}"><span class="em">${esc(it.emoji)}</span><span class="nm">${esc(it.name)}</span><span class="st">${o ? '記録済み' : '未記録'}</span></button>`;
+  }).join('');
+}
+
+function renderCal() {
+  const y = view.getFullYear(), m = view.getMonth(), t = today();
+  $('#monthLabel').textContent = y + '年' + (m + 1) + '月';
+  const off = new Date(y, m, 1).getDay(), len = new Date(y, m + 1, 0).getDate();
+  let h = '<div class="cell empty"></div>'.repeat(off);
+  for (let d = 1; d <= len; d++) {
+    const dt = new Date(y, m, d), on = new Set(rec[keyOf(dt)] || []);
+    const em = items.filter(it => on.has(it.id)).map(it => esc(it.emoji)).join('');
+    const cls = ['cell', same(dt, t) && 'today', same(dt, sel) && 'sel', em && 'has', dt.getDay() === 0 && 'sun', dt.getDay() === 6 && 'sat'].filter(Boolean).join(' ');
+    h += `<button type="button" class="${cls}" data-d="${d}" aria-label="${m + 1}月${d}日"><span class="dn">${d}</span><span class="ems">${em}</span></button>`;
+  }
+  $('#grid').innerHTML = h;
+
+  const pre = y + '-' + pad(m + 1) + '-';
+  const days = Object.keys(rec).filter(k => k.startsWith(pre));
+  $('#countsTitle').textContent = (m + 1) + '月の回数';
+  $('#counts').innerHTML = items.map(it => {
+    const n = days.filter(k => rec[k].includes(it.id)).length;
+    return `<div class="cnt"><span class="em">${esc(it.emoji)}</span><span>${esc(it.name)}</span><span class="bar"><i style="width:${(n / len * 100).toFixed(1)}%"></i></span><b>${n}<small>日</small></b></div>`;
+  }).join('');
+}
+
+function renderEdit() {
+  if (!draft) draft = items.map(x => ({...x}));
+  $('#editRows').innerHTML = draft.map((it, i) =>
+    `<div class="erow"><input class="ei" id="em${i}" data-i="${i}" data-f="emoji" value="${esc(it.emoji)}" aria-label="絵文字" maxlength="8"><input id="nm${i}" data-i="${i}" data-f="name" value="${esc(it.name)}" aria-label="項目名" maxlength="12" placeholder="項目名"><button class="btn warn" type="button" data-del="${i}">削除</button></div>`
+  ).join('');
+  $('#addItem').hidden = draft.length >= MAX;
+}
+
+function render() { renderDay(); renderCal(); }
+
+$('#toggles').addEventListener('click', e => {
+  const b = e.target.closest('.tg'); if (!b) return;
+  const k = keyOf(sel), s = new Set(rec[k] || []), id = b.dataset.id;
+  s.has(id) ? s.delete(id) : s.add(id);
+  if (s.size) rec[k] = [...s]; else delete rec[k];
+  store(KR, rec); render();
+});
+$('#grid').addEventListener('click', e => {
+  const b = e.target.closest('.cell[data-d]'); if (!b) return;
+  sel = new Date(view.getFullYear(), view.getMonth(), +b.dataset.d); render();
+  if (window.innerWidth < 860) $('.card').scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+$('#prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderCal(); };
+$('#next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderCal(); };
+$('#backToday').onclick = () => { sel = today(); view = new Date(sel.getFullYear(), sel.getMonth(), 1); render(); };
+
+$('#editSec').addEventListener('toggle', () => { if ($('#editSec').open) { draft = null; renderEdit(); $('#editMsg').textContent = ''; } });
+$('#editRows').addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) draft[+i][e.target.dataset.f] = e.target.value; });
+$('#editRows').addEventListener('click', e => { const i = e.target.dataset.del; if (i != null) { draft.splice(+i, 1); renderEdit(); } });
+$('#addItem').onclick = () => { if (draft.length < MAX) { draft.push({id: 'i' + Date.now(), name: '', emoji: '⭐'}); renderEdit(); $('#nm' + (draft.length - 1)).focus(); } };
+$('#saveItems').onclick = () => {
+  items = draft.map(x => ({id: x.id, name: x.name.trim(), emoji: x.emoji.trim() || '⭐'})).filter(x => x.name);
+  store(KI, items); draft = null; renderEdit(); render();
+  $('#editMsg').textContent = '保存しました';
+};
+$('#cancelItems').onclick = () => { draft = null; renderEdit(); $('#editMsg').textContent = '元に戻しました'; };
+
+$('#exportBtn').onclick = () => {
+  $('#bk').value = JSON.stringify({app: 'hibimark', v: 1, items, records: rec});
+  $('#bkMsg').textContent = '書き出しました。「コピー」してメモなどに保存してください。';
+};
+$('#copyBtn').onclick = async () => {
+  const v = $('#bk').value; if (!v) { $('#bkMsg').textContent = '先に「書き出す」を押してください。'; return; }
+  try { await navigator.clipboard.writeText(v); $('#bkMsg').textContent = 'コピーしました。'; }
+  catch (e) { $('#bk').select(); $('#bkMsg').textContent = 'コピーできなかったので、文字を選択しました。長押しでコピーしてください。'; }
+};
+let pending = null;
+$('#importBtn').onclick = () => {
+  try {
+    const d = JSON.parse($('#bk').value);
+    if (!d || d.app !== 'hibimark' || !validItems(d.items) || !validRecords(d.records)) throw 0;
+    pending = d; $('#importConfirm').hidden = false; $('#bkMsg').textContent = '';
+  } catch (e) { $('#bkMsg').textContent = 'ひびマークのバックアップとして読み取れませんでした。'; }
+};
+$('#importYes').onclick = () => {
+  if (!pending) return;
+  items = pending.items; rec = pending.records; store(KI, items); store(KR, rec);
+  pending = null; $('#importConfirm').hidden = true; render();
+  $('#bkMsg').textContent = '読み込みました。';
+};
+$('#importNo').onclick = () => { pending = null; $('#importConfirm').hidden = true; };
+
+// 日付が変わったら「今日」を更新
+const refreshDay = () => { const t = today(); if (!same(t, lastToday)) { if (same(sel, lastToday)) { sel = t; view = new Date(t.getFullYear(), t.getMonth(), 1); } lastToday = t; } render(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDay(); });
+setInterval(refreshDay, 60000);
+
+// iPhoneのSafariで、ホーム画面に追加していないときだけ案内を出す
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+if (ios && navigator.standalone === false && !load(KH, false) && window.top === window.self) $('#install').hidden = false;
+$('#installClose').onclick = () => { $('#install').hidden = true; store(KH, true); };
+
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+
+render();
+}
+</script>
+
+</body>
+</html>
